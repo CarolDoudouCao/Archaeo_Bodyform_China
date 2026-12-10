@@ -1,6 +1,6 @@
 # Spatiotemporal Variation in Human Body Form across Ancient Chinese Populations
 
-This repository contains the data and R code supporting the manuscript *Spatiotemporal Variation in Human Body Form across Ancient Chinese Populations*, currently under review at the *Journal of Archaeological Science*.
+This repository contains the data and R code supporting the manuscript *Spatiotemporal Variation in Human Body Form across Ancient Chinese Populations*
 
 The study examines **variation in human body form, including stature, body mass, and body proportions**, using osteometric data from **2,931 individuals (1,566 males and 1,365 females) across 64 archaeological sites in China**. The dataset is organised into **71 site–period groups**, spanning the **Early Neolithic to the Late Imperial period**.
 
