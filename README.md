@@ -14,20 +14,24 @@ The workflow covers data preparation, Bayesian modelling, model diagnostics, pre
 | :--- | :--- |
 | `data/bodyform_data_AUDITED_v2.xlsx` | Measurement data and individual-level metadata; the analysis reads the `Analysis_Data` sheet. |
 | `mapdata/` | China boundary shapefile and supporting map files. |
-| `script/ancient_Chinese_body_form.Rmd` | Main analysis notebook, including all 14 primary models and combined figures. |
+| `ancient_Chinese_body_form.Rmd` | Main analysis notebook at the repository root. Fits the 14 primary models and generates the figures. |
+| `renv.lock` | R version and package versions used for this analysis. |
+| `.Rprofile`, `renv/activate.R` | Activate the project package library when R starts in the repository root. |
 | `climatic data/` | Local folder for the WorldClim layers downloaded from the external source below. |
 | `output/audit/` | Generated model datasets, sample counts, exclusions, environmental checks, and prediction draw IDs. |
 | `output/tables/` | Generated model summaries, diagnostics, scaling parameters, and numerical results. |
 | `output/models/` | Fitted model objects generated locally. |
 | `output/figures/` | Individual and combined figures generated locally. |
-| `output/` | Spatial prediction CSV files and R session information. |
+| `output/` | The notebook writes spatial prediction CSV files and R session information here. |
 
-Selected outputs are included in `output/`, including sample counts, model summaries, diagnostic tables, combined figures, and some fitted model objects. The notebook generates the full set of outputs and creates the required directories automatically. Large external rasters are downloaded separately using the instructions below. To rerun all models from the input data, set `refit_mode <- "always"` in the setup chunk.
+The repository includes sample counts, model summaries, diagnostic tables and selected fitted models. The notebook creates the output directories and generates the full set of results. Download the external spatial rasters as described below.
 
 ## Data and variables
-The dataset contains 2,959 records, including 28 from the commingled Sding Chung assemblage. Excluding these records yields the primary analytical dataset of 2,931 individuals: 1,566 males and 1,365 females across 71 site–period group, spanning the Early Neolithic to the Late Imperial period. A site may contribute more than one group where samples represent different archaeological periods. Individual models use subsets of this dataset according to the measurements required for each analysis.
+
+The dataset contains 2,959 records, including 28 from the commingled Sding Chung assemblage. Excluding these records yields the primary analytical dataset of 2,931 individuals: 1,566 males and 1,365 females across 71 site–period groups, spanning the Early Neolithic to the Late Imperial period. A site may contribute more than one group where samples represent different archaeological periods. Individual models use subsets of this dataset according to the measurements required for each analysis.
 
 The dataset combines measurements collected directly by Doudou Cao at Gaoshan, Zhijiaozhongxin, Phiyang-Dungkar, Pukar Gongma, Buta-Siongqu, and Gulie with comparative measurements compiled from published osteological sources. Sex estimates for the directly examined primary samples were based on pelvic morphology; classifications for published comparative samples follow their original sources.
+
 The analysis fits separate male and female models for seven traits: femoral maximum length (FXL), femoral head diameter (FHD), tibial maximum length (TXL), humeral maximum length (HXL), radial maximum length (RXL), brachial index (BI), and crural index (CI).
 
 Key fields in the measurement workbook are:
@@ -42,7 +46,8 @@ Key fields in the measurement workbook are:
 | `period_proposed` | Period classification used in the analysis. |
 | `period_original` | Earlier period classification retained in the workbook. |
 | `FXL`, `FHD`, `TXL`, `HXL`, `RXL` | Skeletal measurements in millimetres. |
-| `FBL`, `BI`, `CI` | Femoral bicondylar length and limb indices; recalculated during preparation using the equations below. |
+| `FBL` | Bicondylar femur length (mm). The notebook retains the workbook value where available. |
+| `BI`, `CI` | Brachial and crural indices, recalculated from the component lengths during preparation. |
 
 The analysis uses the following broad chronological categories:
 
@@ -58,15 +63,9 @@ The analysis uses the following broad chronological categories:
 
 These ranges provide a broad framework for comparison. Neolithic assignments also reflect documented local cultural phases; the analysis uses the workbook’s `period_proposed` classification.
 
-The preparation code calculates:
+The notebook keeps each available workbook FBL value. Where FBL is missing and FXL is available, it estimates FBL as `0.995 × FXL − 1.557`, with both lengths in millimetres. The same equation is used for both sexes. [Auerbach (2011), p. 76](https://doi.org/10.1002/ajpa.21469).
 
-```r
-FBL = 0.995 * FXL - 1.557
-BI  = 100 * RXL / HXL
-CI  = 100 * TXL / FBL
-```
-
-FBL is estimated in millimetres using the same equation for both sexes, following [Auerbach (2011), American Journal of Physical Anthropology 145:67–80, p. 76](https://doi.org/10.1002/ajpa.21469). BI and CI are dimensionless ratios multiplied by 100.
+BI is calculated as `100 × RXL / HXL` and CI as `100 × TXL / FBL`, using the retained or estimated FBL. Each index requires both component lengths.
 
 Each model uses individuals with the required skeletal measurements and a valid period classification from `period_proposed`. FHD models additionally require FXL. Individuals need not have complete measurements for every trait, and missing primary skeletal measurements are not imputed. Coordinates and environmental covariates are checked before model fitting. The following table reports the analytical sample sizes for the primary models.
 
@@ -78,8 +77,9 @@ Each model uses individuals with the required skeletal measurements and a valid 
 | HXL | 360 | 276 |
 | RXL | 276 | 217 |
 | BI | 223 | 160 |
-| CI | 478 | 330 |
-The table reports model-specific analytical sample sizes. FHD measurements were available for 1,118 individuals (586 males and 532 females), of whom 931 (504 males and 427 females) also had FXL measurements and were included in the FHD models.
+| CI | 479 | 330 |
+
+The CI models include 809 individuals in total. Model-specific counts are reported in `output/audit/sample_flow.csv`. FHD measurements were available for 1,118 individuals (586 males and 532 females), of whom 931 (504 males and 427 females) also had FXL measurements and were included in the FHD models.
 
 ## External spatial data
 
@@ -101,39 +101,22 @@ The file names and MD5 checksums used in a run are saved in `output/audit/enviro
 
 ### Mapping files
 
-Keep the China shapefile components together in `mapdata/`, with the same base name: `china.shp`and`china.shx`. The plotting code expects WGS84 geographic coordinates.
+Keep `china.shp`, `china.shx`, `china.dbf` and `china.prj` together in `mapdata/`. The notebook transforms the boundary to WGS84 for plotting.
 
 The grey background uses **Natural Earth Gray Earth with Shaded Relief, Hypsography, and Flat Water**. If it is not included locally, download the large version from the [Natural Earth 1:10m Gray Earth page](https://www.naturalearthdata.com/downloads/10m-raster-data/10m-gray-earth/) and place `GRAY_HR_SR_W.tif` in `mapdata/`. This raster is used for map display; environmental predictors are extracted from WorldClim.
 
 ## Running the analysis
 
-Use R with a working RStan installation and its required C++ toolchain. RStudio is convenient for opening the R Markdown notebook and includes Pandoc for HTML rendering. Platform-specific installation instructions are available in the [RStan setup guide](https://github.com/stan-dev/rstan/wiki/RStan-Getting-Started).
+The analysis environment used R 4.6.0, Stan 2.39.0, RStan 2.32.7 and brms 2.24.0. The lockfile also records the versions of the spatial and plotting packages, including terra 1.9-60, sf 1.1-3 and ggplot2 4.0.4.
 
-The notebook's `setup` chunk installs missing R packages and loads:
-
-```text
-tidyverse, readxl, brms, rstan, posterior, tidybayes,
-terra, sf, patchwork, ggnewscale, RColorBrewer,
-ragg, knitr, rmarkdown
-```
-
-1. Download or clone the repository and prepare the spatial files described above.
-2. Start a fresh R session with the repository root as the working directory.
-3. Run the notebook from beginning to end, or render it using the following commands in the R console:
+1. Download or clone the complete repository and prepare the five WorldClim files and the Natural Earth raster described above.
+2. Use R 4.6.0 with a working C++ toolchain for RStan and Pandoc for HTML output. RStudio includes Pandoc. [RStan setup guide](https://github.com/stan-dev/rstan/wiki/RStan-Getting-Started)
+3. Start a fresh R session **in the repository root**, the folder containing `README.md`, `renv.lock` and `ancient_Chinese_body_form.Rmd`. The project `.Rprofile` loads `renv/activate.R`.
+4. In the R console, restore the recorded package versions. Once restoration finishes, render the notebook.
 
 ```r
-project_root <- normalizePath(".", winslash = "/", mustWork = TRUE)
-Sys.setenv(ARCHAEO_BODYFORM_ROOT = project_root)
-
-if (!requireNamespace("rmarkdown", quietly = TRUE)) {
-  install.packages("rmarkdown", repos = "https://cloud.r-project.org")
-}
-
-rmarkdown::render(
-  input = file.path(project_root, "script", "ancient_Chinese_body_form.Rmd"),
-  knit_root_dir = project_root,
-  output_dir = project_root
-)
+renv::restore()
+rmarkdown::render("ancient_Chinese_body_form.Rmd")
 ```
 
 The notebook runs shared preparation, male and female FXL, FHD, TXL, HXL, RXL, BI, and CI analyses, and then the combined figures. Later sections reuse objects created earlier, so run them in this order.
@@ -142,7 +125,7 @@ The default configuration uses four chains, 4,000 iterations per chain, 1,000 wa
 
 Model fitting is the most computationally demanding stage. The default `refit_mode = "on_change"` reuses eligible saved fits. To refit every model, or after changing sampling settings or seeds, set `refit_mode <- "always"` in `setup` before running. The optional SDC analyses for FXL and FHD can be enabled with `run_sdc_sensitivity <- TRUE` and a full rerun from preparation onward.
 
-R and package versions are recorded by the script in `output/sessionInfo.txt` and the trait-specific session files; the final combined-figure stage writes `output/sessionInfo_combined_figures.txt`.
+The notebook records R and package versions in `output/sessionInfo.txt` and in the trait-specific session files. The final combined-figure stage writes `output/sessionInfo_combined_figures.txt`.
 
 ## Models and predictions
 
@@ -161,24 +144,31 @@ FHD models add `FXL_z` to this formula. Period uses sum-to-zero contrasts, and t
 
 Temporal plots show posterior median expected values and 90% credible intervals with continuous covariates fixed at their model-sample means and site random effects excluded. FHD predictions also hold `FXL_z = 0`, corresponding to the mean FXL in that FHD model's sample. Period is a categorical predictor, with categories arranged chronologically in the plots.
 
-Spatial predictions exclude site random effects and use local environmental values on a 350 × 350 longitude–latitude grid, restricted to a buffered convex hull of the sites represented in each model. The default uses 1,000 selected posterior draws and processes 250 grid cells at a time. Across-period surfaces give equal weight to the periods represented in the model: predictions are averaged **within each posterior draw**, then summarised by their median and 5th and 95th percentiles. These intervals describe uncertainty in the expected response. FHD maps use the same `FXL_z = 0` condition as the temporal plots.
+Spatial predictions exclude site random effects and use local environmental values on a 350 × 350 longitude–latitude grid, restricted to a buffered convex hull of the sites represented in each model. The default uses 1,000 selected posterior draws and processes 250 grid cells at a time. Across-period surfaces give equal weight to the periods represented in the model: predictions are averaged **within each posterior draw**, then summarised by their median and 5th and 95th percentiles. These intervals describe uncertainty in the expected response. The FHD surfaces average across six periods because no Early Neolithic FHD observations were available. FHD maps use the same `FXL_z = 0` condition as the temporal plots.
 
 ## Finding figures and numerical results
 
 Individual model chunks follow the pattern `male-fxl-data`, `male-fxl-fit`, `male-fxl-diagnostics`, `male-fxl-period`, `male-fxl-fixed`, `male-fxl-random`, `male-fxl-grid`, `male-fxl-predictions`, and `male-fxl-spatial-trends`. Other models use the corresponding sex and trait in their chunk names.
 
-The combined figures are assembled near the end of the notebook and written to `output/figures/` by `combined-figures-save`. The table lists their output names without the `.png` or `.tiff` extension.
+The table gives the notebook chunk that assembles each figure and the TIFF filename written to `output/figures/`. The `fig2-save` chunk exports Fig. 2. The `combined-figures-save` chunk exports the other figures listed here.
 
-| Figure content | Code section or chunk | Output filename(s) |
-| :--- | :--- | :--- |
-| Sample distribution, Fig. 2 | `Sample distribution before model-specific filtering` | `Fig2_sample_size_map` |
-| FXL, FHD, BI, CI spatial medians | `combined-spatial-medians` | `combined_male_spatial2`; `combined_female_spatial2`; `combined_spatial_both_sexes_FXL_FHD_BI_CI` |
-| TXL, HXL, RXL spatial medians | `combined-spatial-medians` | `combined_spatial_thr2` |
-| FXL, FHD, BI, CI spatial interval bounds | `combined-spatial-bounds` | `combined_male_uncertain_1_2`; `combined_female_uncertain_1_2` |
-| TXL, HXL, RXL spatial interval bounds | `combined-spatial-bounds` | `combined_male_uncertain_2_2`; `combined_female_uncertain_2_2` |
-| Temporal trends | `combined-temporal` | `combined_temporal_bodysize`; `combined_temporal_proportion`; `combined_temporal_upper`; `combined_temporal_thr` |
-| Fixed effects | `combined-fixed-effects` | `fixed_effects`; `fixed_effects_thr` |
-| Site-period random intercepts | `combined-random-effects` | `random_effects`; `random_effects_fxl`; `random_effects_fhd`; `random_effects_txl` |
+| Figure | Contents | Notebook chunk | TIFF filename |
+| :--- | :--- | :--- | :--- |
+| Fig. 2 | Sample distribution | `fig2-sample-map` | `Fig2_sample_size_map.tiff` |
+| Fig. 3 | Male FXL, FHD, BI and CI spatial medians | `combined-spatial-medians` | `Fig3_combined_male_spatial2.tiff` |
+| Fig. 4 | Female FXL, FHD, BI and CI spatial medians | `combined-spatial-medians` | `Fig4_combined_female_spatial2.tiff` |
+| Fig. 5 | Temporal predictions for FXL and FHD | `combined-temporal` | `Fig5_combined_temporal_bodysize.tiff` |
+| Fig. 6 | Temporal predictions for BI and CI | `combined-temporal` | `Fig6_combined_temporal_proportion.tiff` |
+| Fig. 7 | Environmental fixed effects on FXL, FHD, BI and CI | `combined-fixed-effects` | `Fig7_fixed_effects.tiff` |
+| Fig. 8 | Group-level random intercepts for FXL | `combined-random-effects` | `Fig8_random_effects_fxl.tiff` |
+| Supplementary Fig. 1 | TXL, HXL and RXL spatial medians | `combined-spatial-medians` | `FigS1_combined_spatial_thr2.tiff` |
+| Supplementary Fig. 2 | Male FXL, FHD, BI and CI spatial interval bounds | `combined-spatial-bounds` | `FigS2_combined_male_uncertain_1_2.tiff` |
+| Supplementary Fig. 3 | Female FXL, FHD, BI and CI spatial interval bounds | `combined-spatial-bounds` | `FigS3_combined_female_uncertain_1_2.tiff` |
+| Supplementary Fig. 4 | Male TXL, HXL and RXL spatial interval bounds | `combined-spatial-bounds` | `FigS4_combined_male_uncertain_2_2.tiff` |
+| Supplementary Fig. 5 | Female TXL, HXL and RXL spatial interval bounds | `combined-spatial-bounds` | `FigS5_combined_female_uncertain_2_2.tiff` |
+| Supplementary Fig. 6 | Temporal predictions for TXL, HXL and RXL | `combined-temporal` | `FigS6_combined_temporal_thr.tiff` |
+| Supplementary Fig. 7 | Environmental fixed effects on TXL, HXL and RXL | `combined-fixed-effects` | `FigS7_fixed_effects_thr.tiff` |
+| Supplementary Fig. 8 | Group-level random intercepts for FHD | `combined-random-effects` | `FigS8_random_effects_fhd.tiff` |
 
 Numerical outputs include the following:
 
@@ -193,7 +183,7 @@ The saved prediction tables can be used to redraw spatial results without repeat
 
 ## Citation
 
-When using these data or code, please cite the associated manuscript and identify the repository version or commit used:
+Please cite the manuscript and the specific archived version of the data and code used in your analysis. All archived versions are listed on [Zenodo](https://doi.org/10.5281/zenodo.23205754).
 
 Cao, D., et al. *Spatiotemporal Variation in Human Body Form across Ancient Chinese Populations*. Manuscript under review.
 
@@ -208,3 +198,4 @@ Cao, D. (2025). *Adaptation at High Altitudes: A Comparative Analysis of Body Si
 **Doudou Cao** — Institute for the Humanities and Social Sciences (IHSS), University of Hong Kong. [dcao@hku.hk](mailto:dcao@hku.hk).
 
 For questions about the analysis or to report a reproducibility issue, please open an issue in this repository or contact the author.
+
