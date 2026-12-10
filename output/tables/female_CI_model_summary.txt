@@ -1,0 +1,44 @@
+ Family: student 
+  Links: mu = identity 
+Formula: CI_z ~ period + t2(longitude_scaled, latitude_scaled) + mintemp_scaled + maxtemp_scaled + minprecip_scaled + maxprecip_scaled + altitude_scaled + (1 | site_id) 
+   Data: female_CI_main_data (Number of observations: 330) 
+  Draws: 4 chains, each with iter = 4000; warmup = 1000; thin = 1;
+         total post-warmup draws = 12000
+
+Smoothing Spline Hyperparameters:
+                                         Estimate Est.Error l-90% CI u-90% CI Rhat Bulk_ESS Tail_ESS
+sds(t2longitude_scaledlatitude_scaled_1)     1.00      0.96     0.05     2.95 1.00     9563     6890
+sds(t2longitude_scaledlatitude_scaled_2)     0.97      0.96     0.06     2.91 1.00    12344     7541
+sds(t2longitude_scaledlatitude_scaled_3)     1.11      1.07     0.06     3.26 1.00     8961     6996
+
+Multilevel Hyperparameters:
+~site_id (Number of levels: 42) 
+              Estimate Est.Error l-90% CI u-90% CI Rhat Bulk_ESS Tail_ESS
+sd(Intercept)     0.15      0.12     0.01     0.38 1.00     2737     5038
+
+Regression Coefficients:
+                                    Estimate Est.Error l-90% CI u-90% CI Rhat Bulk_ESS Tail_ESS
+Intercept                               0.19      0.12    -0.00     0.39 1.00    10696     8785
+period1                                 0.19      0.38    -0.44     0.80 1.00    12401     9372
+period2                                -0.16      0.31    -0.65     0.36 1.00     6966     6483
+period3                                 0.18      0.24    -0.22     0.58 1.00    10345     8513
+period4                                -0.52      0.16    -0.78    -0.26 1.00    10198     8633
+period5                                -0.10      0.17    -0.37     0.17 1.00    11935     8494
+period6                                 0.30      0.20    -0.02     0.62 1.00    13928     8647
+mintemp_scaled                          0.15      0.37    -0.47     0.75 1.00     7258     8317
+maxtemp_scaled                          0.15      0.45    -0.60     0.89 1.00     8062     8448
+minprecip_scaled                       -0.16      0.12    -0.35     0.05 1.00     6166     6207
+maxprecip_scaled                       -0.15      0.11    -0.34     0.02 1.00    10243     8971
+altitude_scaled                         0.53      0.70    -0.61     1.69 1.00     7392     8033
+t2longitude_scaledlatitude_scaled_1    -0.12      0.38    -0.75     0.51 1.00     5952     7169
+t2longitude_scaledlatitude_scaled_2     0.44      0.32    -0.09     0.96 1.00     7283     6850
+t2longitude_scaledlatitude_scaled_3     0.09      0.14    -0.14     0.32 1.00     7354     6637
+
+Further Distributional Parameters:
+      Estimate Est.Error l-90% CI u-90% CI Rhat Bulk_ESS Tail_ESS
+sigma     0.80      0.05     0.72     0.89 1.00    12079     9512
+nu        8.39      4.06     4.48    15.52 1.00    12888     8921
+
+Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+and Tail_ESS are effective sample size measures, and Rhat is the potential
+scale reduction factor on split chains (at convergence, Rhat = 1).
